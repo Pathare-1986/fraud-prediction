@@ -1,0 +1,82 @@
+[
+  [
+    "Fault_Policy Holder",
+    1.2708002211031715
+  ],
+  [
+    "BasePolicy_Liability",
+    0.9535671186980441
+  ],
+  [
+    "PolicyNumber",
+    0.4693005026383936
+  ],
+  [
+    "PolicyNumber_log",
+    0.4605355586937457
+  ],
+  [
+    "DriverRating",
+    0.2866527925121749
+  ],
+  [
+    "DriverRating_log",
+    0.27706184432857117
+  ],
+  [
+    "WeekOfMonth_log",
+    0.244055753312401
+  ],
+  [
+    "Fault_Third Party",
+    0.23207746124747103
+  ],
+  [
+    "RepNumber_log",
+    0.21223916882043628
+  ],
+  [
+    "WeekOfMonth",
+    0.20047723346737567
+  ],
+  [
+    "RepNumber",
+    0.19825989599432695
+  ],
+  [
+    "VehiclePrice_20000 to 29000",
+    0.19075709599193288
+  ],
+  [
+    "PolicyType_Sedan - Liability",
+    0.19062698016490726
+  ],
+  [
+    "NumberOfSuppliments_none",
+    0.1893548469081975
+  ],
+  [
+    "Age",
+    0.15169888902172002
+  ],
+  [
+    "AddressChange_Claim_2 to 3 years",
+    0.1468859674816306
+  ],
+  [
+    "DayOfWeekClaimed_Tuesday",
+    0.14546322528848227
+  ],
+  [
+    "Year",
+    0.12578799435449675
+  ],
+  [
+    "Make_Pontiac",
+    0.11942204314139672
+  ],
+  [
+    "DayOfWeek_Thursday",
+    0.11665746404010699
+  ]
+]

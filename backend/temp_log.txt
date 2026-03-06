@@ -1,0 +1,100 @@
+﻿invalid results. Use at your 
+own risk. For more info 
+please refer to:
+https://scikit-learn.org/stab
+le/model_persistence.html#sec
+urity-maintainability-limitat
+ions
+  warnings.warn(
+C:\Users\patha\AppData\Roamin
+g\Python\Python313\site-packa
+ges\sklearn\base.py:463: 
+InconsistentVersionWarning: 
+Trying to unpickle estimator 
+CalibratedClassifierCV from 
+version 1.7.2 when using 
+version 1.8.0. This might 
+lead to breaking code or 
+invalid results. Use at your 
+own risk. For more info 
+please refer to:
+https://scikit-learn.org/stab
+le/model_persistence.html#sec
+urity-maintainability-limitat
+ions
+  warnings.warn(
+2026-03-07 01:46:02,228 - 
+INFO - Loading vision model 
+from ..\ml_traning\Model-Fina
+l-\artifacts\best_model.pth
+2026-03-07 01:46:02,240 - 
+WARNING - Failed to load as 
+TorchScript 
+(PytorchStreamReader failed 
+locating file constants.pkl: 
+file not found). Trying 
+custom class...
+C:\Users\patha\AppData\Roamin
+g\Python\Python313\site-packa
+ges\torchvision\models\_utils
+.py:208: UserWarning: The 
+parameter 'pretrained' is 
+deprecated since 0.13 and 
+may be removed in the 
+future, please use 'weights' 
+instead.
+  warnings.warn(
+C:\Users\patha\AppData\Roamin
+g\Python\Python313\site-packa
+ges\torchvision\models\_utils
+.py:223: UserWarning: 
+Arguments other than a 
+weight enum or `None` for 
+'weights' are deprecated 
+since 0.13 and may be 
+removed in the future. The 
+current behavior is 
+equivalent to passing 
+`weights=None`.
+  warnings.warn(msg)
+2026-03-07 01:46:02,382 - 
+INFO - Vision model loaded 
+via ResNet18FraudDetector.
+2026-03-07 01:46:02,382 - 
+INFO - Loading fusion model 
+from ..\ml_traning\Model-Fina
+l-\artifacts\fusion_model.pkl
+C:\Users\patha\AppData\Roamin
+g\Python\Python313\site-packa
+ges\sklearn\base.py:463: 
+InconsistentVersionWarning: 
+Trying to unpickle estimator 
+LogisticRegression from 
+version 1.7.2 when using 
+version 1.8.0. This might 
+lead to breaking code or 
+invalid results. Use at your 
+own risk. For more info 
+please refer to:
+https://scikit-learn.org/stab
+le/model_persistence.html#sec
+urity-maintainability-limitat
+ions
+  warnings.warn(
+INFO:     Application 
+startup complete.
+INFO:     Uvicorn running on 
+http://0.0.0.0:8000 (Press 
+CTRL+C to quit)
+INFO:     127.0.0.1:64497 - "OPTIONS /api/admin/claims HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61795 - "GET /api/auth/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64497 - "GET /api/admin/claims HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58103 - "OPTIONS /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58103 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58103 - "OPTIONS /api/auth/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58103 - "GET /api/auth/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58103 - "OPTIONS /api/user/dashboard-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58103 - "GET /api/user/dashboard-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65069 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65069 - "GET /api/auth/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65069 - "GET /api/admin/claims HTTP/1.1" 200 OK

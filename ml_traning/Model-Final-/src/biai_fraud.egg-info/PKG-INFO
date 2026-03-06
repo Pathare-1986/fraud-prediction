@@ -1,0 +1,14 @@
+Metadata-Version: 2.4
+Name: biai_fraud
+Version: 0.1.0
+Summary: BFAI fraud detection package
+Author: Auto-generated
+Requires-Dist: numpy
+Requires-Dist: pandas
+Requires-Dist: xgboost
+Requires-Dist: scikit-learn
+Requires-Dist: pyyaml
+Requires-Dist: pytest
+Dynamic: author
+Dynamic: requires-dist
+Dynamic: summary

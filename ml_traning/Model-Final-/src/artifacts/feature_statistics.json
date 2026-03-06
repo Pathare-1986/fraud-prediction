@@ -1,0 +1,151 @@
+{
+  "n_rows": 15420,
+  "n_columns": 33,
+  "class_counts": {
+    "0": 14497,
+    "1": 923
+  },
+  "class_ratio": {
+    "0": 0.9401426718547341,
+    "1": 0.05985732814526589
+  },
+  "missing": {
+    "Month": 0,
+    "WeekOfMonth": 0,
+    "DayOfWeek": 0,
+    "Make": 0,
+    "AccidentArea": 0,
+    "DayOfWeekClaimed": 0,
+    "MonthClaimed": 0,
+    "WeekOfMonthClaimed": 0,
+    "Sex": 0,
+    "MaritalStatus": 0,
+    "Age": 0,
+    "Fault": 0,
+    "PolicyType": 0,
+    "VehicleCategory": 0,
+    "VehiclePrice": 0,
+    "FraudFound_P": 0,
+    "PolicyNumber": 0,
+    "RepNumber": 0,
+    "Deductible": 0,
+    "DriverRating": 0,
+    "Days_Policy_Accident": 0,
+    "Days_Policy_Claim": 0,
+    "PastNumberOfClaims": 0,
+    "AgeOfVehicle": 0,
+    "AgeOfPolicyHolder": 0,
+    "PoliceReportFiled": 0,
+    "WitnessPresent": 0,
+    "AgentType": 0,
+    "NumberOfSuppliments": 0,
+    "AddressChange_Claim": 0,
+    "NumberOfCars": 0,
+    "Year": 0,
+    "BasePolicy": 0
+  },
+  "numeric_stats": {
+    "WeekOfMonth": {
+      "count": 15420.0,
+      "mean": 2.788586251621271,
+      "std": 1.2875853655947793,
+      "min": 1.0,
+      "25%": 2.0,
+      "50%": 3.0,
+      "75%": 4.0,
+      "max": 5.0
+    },
+    "WeekOfMonthClaimed": {
+      "count": 15420.0,
+      "mean": 2.693968871595331,
+      "std": 1.259115259662055,
+      "min": 1.0,
+      "25%": 2.0,
+      "50%": 3.0,
+      "75%": 4.0,
+      "max": 5.0
+    },
+    "Age": {
+      "count": 15420.0,
+      "mean": 39.855706874189366,
+      "std": 13.492376653415858,
+      "min": 0.0,
+      "25%": 31.0,
+      "50%": 38.0,
+      "75%": 48.0,
+      "max": 80.0
+    },
+    "PolicyNumber": {
+      "count": 15420.0,
+      "mean": 7710.5,
+      "std": 4451.514910679285,
+      "min": 1.0,
+      "25%": 3855.75,
+      "50%": 7710.5,
+      "75%": 11565.25,
+      "max": 15420.0
+    },
+    "RepNumber": {
+      "count": 15420.0,
+      "mean": 8.483268482490272,
+      "std": 4.599948138709523,
+      "min": 1.0,
+      "25%": 5.0,
+      "50%": 8.0,
+      "75%": 12.0,
+      "max": 16.0
+    },
+    "Deductible": {
+      "count": 15420.0,
+      "mean": 407.70428015564204,
+      "std": 43.9509979521991,
+      "min": 300.0,
+      "25%": 400.0,
+      "50%": 400.0,
+      "75%": 400.0,
+      "max": 700.0
+    },
+    "DriverRating": {
+      "count": 15420.0,
+      "mean": 2.4878080415045396,
+      "std": 1.1194530663530406,
+      "min": 1.0,
+      "25%": 1.0,
+      "50%": 2.0,
+      "75%": 3.0,
+      "max": 4.0
+    },
+    "Year": {
+      "count": 15420.0,
+      "mean": 1994.8664721141374,
+      "std": 0.8033131537726312,
+      "min": 1994.0,
+      "25%": 1994.0,
+      "50%": 1995.0,
+      "75%": 1996.0,
+      "max": 1996.0
+    }
+  },
+  "variance": {
+    "WeekOfMonth": 1.6578760736938414,
+    "WeekOfMonthClaimed": 1.585371237113844,
+    "Age": 182.04422775764132,
+    "PolicyNumber": 19815985.0,
+    "RepNumber": 21.159522878817207,
+    "Deductible": 1931.6902209942098,
+    "DriverRating": 1.2531751677672254,
+    "Year": 0.6453120230241312
+  },
+  "mutual_info": {
+    "WeekOfMonth": 0.0006435354368248269,
+    "WeekOfMonthClaimed": 0.00279795912059555,
+    "Age": 0.0017562439700615773,
+    "PolicyNumber": 0.0019416666916212133,
+    "RepNumber": 0.0,
+    "Deductible": 0.005181882231701351,
+    "DriverRating": 0.0011298179452821078,
+    "Year": 0.0043851157331840085
+  },
+  "high_correlation_pairs": [],
+  "low_variance_features": []
+}

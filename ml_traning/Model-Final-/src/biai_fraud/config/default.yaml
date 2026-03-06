@@ -1,0 +1,109 @@
+# global configuration for the BlockFraud project
+
+optimization:
+  primary_objective: "minimize_expected_cost"
+  secondary_metric: "pr_auc"
+  minimum_recall: 0.40
+
+constraints:
+  max_false_positive_rate: 0.20
+  min_recall: 0.50
+  max_inference_latency_ms: 500
+
+fairness:
+  sensitive_features: ["Sex"]
+  monitor: true
+  metric: "equal_opportunity_difference"
+
+monitoring:
+  track_input_distribution: true
+  track_output_probability: true
+  alert_on_drift_sigma: 3
+
+retraining:
+  trigger: "performance_degradation"
+  metric: "expected_cost"
+  threshold_delta: 0.05
+
+paths:
+  raw_data: "data/raw/tabular_dataset.csv"
+  raw_images: "data/raw/images_dataset"
+  processed_data: "data/processed/data.csv"
+  splits_dir: "data/splits"
+  artifacts_dir: "artifacts"
+  experiments_dir: "experiments"
+
+seeds:
+  root: 42
+  split: 100
+  model: 200
+
+training:
+  tabular:
+    n_folds: 5
+    early_stopping_rounds: 50
+    max_epochs: 200
+  image:
+    batch_size: 32
+    max_epochs: 50
+    early_stopping_patience: 10
+
+xgboost:
+  max_depth: 5
+  learning_rate: 0.1
+  subsample: 0.8
+  colsample_bytree: 0.8
+  early_stopping_rounds: 10
+  n_estimators: 100
+  seed: 200
+
+thresholds:
+  default: 0.5
+  cost_optimized: null  # will be computed later using cost_matrix and validation data
+  strategy: "cost_sensitive_search"
+  search_space: [0.05, 0.95]
+  calibration_required: true
+
+hyperparameters:
+  tabular:
+    n_estimators: 100
+    max_depth: 6
+  image:
+    base_lr: 1e-4
+
+image:
+  target_size: [224, 224]
+  augmentations:
+    flip: true
+    rotation: 15
+
+cost_matrix:
+  false_positive_cost: 100      # average operational + customer experience cost in dollars
+  false_negative_cost: 500      # average fraud claim payout and investigation cost in dollars
+  # expected cost computation: FP * false_positive_cost + FN * false_negative_cost
+
+split:
+  holdout_fraction: 0.2        # increased to ensure enough fraud cases in holdout (~184 frauds)
+  stratified: true
+  random_state: 100
+  seed: 100
+  n_folds: 5
+
+outliers:
+  treat_invalid_domain_as_missing: true
+  # drop rows only if they represent a tiny fraction of data (default <0.5%)
+  drop_row_threshold: 0.005
+  drop_rows_where:
+    - "Age == 0"
+    - "DayOfWeekClaimed == '0'"
+    - "MonthClaimed == '0'"
+
+hybrid:
+  use_meta_model: true
+  train_on_paired_only: true
+  verify_distribution_shift: true   # compare full vs paired datasets for drift
+
+inference:
+  fallback_to_tabular: true
+  log_fallback: true
+  max_latency_ms: 500

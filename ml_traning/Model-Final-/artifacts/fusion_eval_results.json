@@ -1,0 +1,16 @@
+{
+  "roc_auc": 0.9875281461095822,
+  "pr_auc": 0.8898099283545636,
+  "threshold_0.5": {
+    "precision": 0.8307692307692308,
+    "recall": 0.7714285714285715,
+    "f1": 0.8
+  },
+  "best_threshold_by_f1": {
+    "threshold": 0.6267382413514863,
+    "precision": 0.9137931034482759,
+    "recall": 0.7571428571428571,
+    "f1": 0.828125
+  },
+  "model_path": "artifacts\\fusion_model.pkl"
+}
