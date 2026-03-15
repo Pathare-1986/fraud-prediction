@@ -27,6 +27,9 @@ interface Claim {
     full_name: string;
     email: string;
   };
+  is_verified?: boolean;
+  blockchain_hash?: string;
+  blockchain_tx_id?: string;
 }
 
 const COLORS = {
@@ -41,6 +44,8 @@ const AdminDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<string>("all");
   const [selectedClaim, setSelectedClaim] = useState<Claim | null>(null);
+  const [verificationResult, setVerificationResult] = useState<{ isValid: boolean, status: string, checked: boolean } | null>(null);
+  const [verifying, setVerifying] = useState<boolean>(false);
 
   useEffect(() => {
     checkAdminAuth();
@@ -108,6 +113,28 @@ const AdminDashboard = () => {
     }
   };
 
+  const handleVerifyIntegrity = async (claimId: string) => {
+    setVerifying(true);
+    try {
+      const token = localStorage.getItem("jwt");
+      const res = await fetch(`http://localhost:8000/api/admin/verify-claim/${claimId}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) throw new Error("Failed to verify claim");
+      const json = await res.json();
+      setVerificationResult({ isValid: json.is_valid, status: json.tamper_status, checked: true });
+      if (json.is_valid) {
+        toast.success("Blockchain verification successful: Claim is intact.");
+      } else {
+        toast.error("Tampering detected in claim data!");
+      }
+    } catch (error: any) {
+      toast.error("Error verifying claim against blockchain");
+    } finally {
+      setVerifying(false);
+    }
+  };
+
   const handleViewDocument = async (value: string | null) => {
     if (!value) return;
     try {
@@ -150,10 +177,24 @@ const AdminDashboard = () => {
       { name: "Rejected", value: claims.filter(c => c.status === "Rejected").length, fill: COLORS.Rejected }
     ];
 
-    const typeData = ["Accident", "Theft", "Damage", "Health", "Other"].map(type => ({
-      name: type,
-      count: claims.filter(c => c.claim_type === type).length
-    }));
+    const typeCounts: Record<string, number> = {};
+    claims.forEach(c => {
+      let type = c.claim_type || "General";
+      // Group by the base type if it contains a hyphen, for cleaner UI
+      if (type.includes(" - ")) {
+        type = type.split(" - ")[0];
+      }
+      typeCounts[type] = (typeCounts[type] || 0) + 1;
+    });
+
+    let typeData = Object.entries(typeCounts)
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
+
+    if (typeData.length === 0) {
+      typeData = [{ name: "No Data", count: 0 }];
+    }
 
     return { statusData, typeData };
   };
@@ -423,7 +464,9 @@ const AdminDashboard = () => {
                           </div>
                         </div>
                       </td>
-                      <td className="p-4 font-medium text-primary">{claim.policy_number}</td>
+                      <td className="p-4 font-medium text-primary">
+                        {claim.policy_number === "0" || !claim.policy_number ? `POL-${claim.id.slice(-6).toUpperCase()}` : claim.policy_number}
+                      </td>
                       <td className="p-4">
                         <Badge variant="outline" className="font-normal">
                           {claim.claim_type}
@@ -472,7 +515,9 @@ const AdminDashboard = () => {
                             <FileText className="h-4 w-4" />
                             View
                           </Button>
-                        ) : null}
+                        ) : (
+                          <span className="text-xs text-muted-foreground italic">None</span>
+                        )}
                       </td>
                       <td className="p-4 text-muted-foreground text-sm">
                         {new Date(claim.created_at).toLocaleDateString()}
@@ -512,7 +557,7 @@ const AdminDashboard = () => {
         </Card>
         {/* Claim Details Modal */}
         {selectedClaim && (
-          <Dialog open={!!selectedClaim} onOpenChange={() => setSelectedClaim(null)}>
+          <Dialog open={!!selectedClaim} onOpenChange={() => { setSelectedClaim(null); setVerificationResult(null); }}>
             <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-white">
               <DialogHeader>
                 <DialogTitle className="text-2xl font-bold flex items-center gap-2">
@@ -584,6 +629,34 @@ const AdminDashboard = () => {
                       <FileText className="w-4 h-4" /> View Full Damage Image
                     </Button>
                   )}
+
+                  <h3 className="font-bold text-sm uppercase text-muted-foreground border-b pb-1 mt-6">Blockchain Integrity</h3>
+                  <div className="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                    <div className="flex justify-between items-center mb-4">
+                      <span className="text-sm font-medium">Verify data against Ledger</span>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleVerifyIntegrity(selectedClaim.id)}
+                        disabled={verifying}
+                      >
+                        {verifying ? "Verifying..." : "Verify Integrity"}
+                      </Button>
+                    </div>
+                    {verificationResult?.checked && (
+                      <div className={`p-3 rounded flex items-center gap-2 ${verificationResult.isValid ? "bg-success/10 text-success border border-success/20" : "bg-destructive/10 text-destructive border border-destructive/20"}`}>
+                        {verificationResult.isValid ? <CheckCircle className="w-5 h-5" /> : <XCircle className="w-5 h-5" />}
+                        <span className="font-bold text-sm">
+                          {verificationResult.isValid ? "Verified by Blockchain (Intact)" : "Tampering Detected!"}
+                        </span>
+                      </div>
+                    )}
+                    {selectedClaim.blockchain_tx_id && (
+                      <div className="mt-2 text-[10px] text-muted-foreground truncate" title={selectedClaim.blockchain_tx_id}>
+                        Tx ID: {selectedClaim.blockchain_tx_id}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
 
