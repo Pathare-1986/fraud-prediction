@@ -630,33 +630,7 @@ const AdminDashboard = () => {
                     </Button>
                   )}
 
-                  <h3 className="font-bold text-sm uppercase text-muted-foreground border-b pb-1 mt-6">Blockchain Integrity</h3>
-                  <div className="bg-slate-50 p-4 rounded-lg border border-slate-200">
-                    <div className="flex justify-between items-center mb-4">
-                      <span className="text-sm font-medium">Verify data against Ledger</span>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleVerifyIntegrity(selectedClaim.id)}
-                        disabled={verifying}
-                      >
-                        {verifying ? "Verifying..." : "Verify Integrity"}
-                      </Button>
-                    </div>
-                    {verificationResult?.checked && (
-                      <div className={`p-3 rounded flex items-center gap-2 ${verificationResult.isValid ? "bg-success/10 text-success border border-success/20" : "bg-destructive/10 text-destructive border border-destructive/20"}`}>
-                        {verificationResult.isValid ? <CheckCircle className="w-5 h-5" /> : <XCircle className="w-5 h-5" />}
-                        <span className="font-bold text-sm">
-                          {verificationResult.isValid ? "Verified by Blockchain (Intact)" : "Tampering Detected!"}
-                        </span>
-                      </div>
-                    )}
-                    {selectedClaim.blockchain_tx_id && (
-                      <div className="mt-2 text-[10px] text-muted-foreground truncate" title={selectedClaim.blockchain_tx_id}>
-                        Tx ID: {selectedClaim.blockchain_tx_id}
-                      </div>
-                    )}
-                  </div>
+                  
                 </div>
               </div>
 

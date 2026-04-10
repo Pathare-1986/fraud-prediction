@@ -420,9 +420,7 @@ const UserDashboard = () => {
                               <FileText className="h-4 w-4" />
                               View
                             </Button>
-                          ) : (
-                            <span className="text-xs text-muted-foreground italic">None</span>
-                          )}
+                          ) : null}
                         </td>
                         <td className="p-4 text-muted-foreground">
                           {claim.created_at ? new Date(claim.created_at).toLocaleDateString() : 'N/A'}
@@ -526,7 +524,7 @@ const UserDashboard = () => {
         </Dialog>
       )}
       {analysisResult && (
-        <ClaimAnalysisResult
+        <ClaimAnalysisResult 
           tabularScore={analysisResult.tabularScore}
           imageScore={analysisResult.imageScore}
           hybridScore={analysisResult.hybridScore}

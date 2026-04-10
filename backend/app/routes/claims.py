@@ -15,8 +15,6 @@ from app.database import db
 from app.routes.auth import get_current_user
 from app.models.claim import ClaimCreate
 from bson import ObjectId
-import uuid
-import os
 import os
 from pathlib import Path
 import logging
@@ -206,21 +204,11 @@ async def predict(
         
         # 2. Vision Prediction
         image_prob = 0.5 # default
-        document_url = None
-        
         if image:
-            # Save the image to the local uploads folder
-            ext = image.filename.split(".")[-1] if "." in image.filename else "jpg"
-            unique_filename = f"{uuid.uuid4().hex}.{ext}"
-            filepath = os.path.join("uploads", unique_filename)
-            contents = await image.read()
-            with open(filepath, "wb") as f:
-                f.write(contents)
-            document_url = f"http://localhost:8000/uploads/{unique_filename}"
-            
             if vision_model is None:
                 logger.warning("Vision model not loaded, skipping image analysis. Defaulting image_prob to 0.5.")
             else:
+                contents = await image.read()
                 img = Image.open(io.BytesIO(contents)).convert('RGB')
                 
                 # Use the global transform defined earlier in the file (if it exists)
@@ -266,7 +254,6 @@ async def predict(
             "policy_number": pol_num,
             "claim_type": data.get("PolicyType", "General"),
             "claim_amount": claim_amount_val,
-            "document_url": document_url,
             "raw_data": data # Send back so frontend can submit it
         }
         
@@ -278,8 +265,6 @@ async def predict(
 @router.post("/save")
 async def save_claim(data: dict, current_user: dict = Depends(get_current_user)):
     try:
-        from app.utils.blockchain import generate_claim_hash, store_hash_on_blockchain
-        
         # Prepare document with normalized fields for dashboard
         claim_doc = {
             **data.get("raw_data", {}),
@@ -293,33 +278,37 @@ async def save_claim(data: dict, current_user: dict = Depends(get_current_user))
             "policy_number": data.get("policy_number"),
             "claim_type": data.get("claim_type"),
             "claim_amount": data.get("claim_amount"),
-            "document_url": data.get("document_url"),
             "createdAt": datetime.utcnow()
         }
         
-        claim_id = str(ObjectId())
-        claim_doc["_id"] = ObjectId(claim_id)
+        # 1. First insert to get the Mongo ID
+        result = await db["claims"].insert_one(claim_doc)
+        claim_id = str(result.inserted_id)
         
-        # 1. Generate hash
+        # 2. Blockchain Integration
+        from app.utils.blockchain import generate_claim_hash, store_hash_on_blockchain
+        
+        # We need the user_id / email in the document for hashing logic logic in blockchain.py
         claim_hash = generate_claim_hash(claim_doc)
         
-        # 2. Store on blockchain
+        # Send to Ganache Blockchain
         tx_id = store_hash_on_blockchain(claim_id, claim_hash)
         
-        # 3. Save to MongoDB
-        claim_doc["blockchain_hash"] = claim_hash
-        claim_doc["blockchain_tx_id"] = tx_id
-        claim_doc["is_verified"] = True
+        # 3. Update the MongoDB document with the blockchain transaction details
+        if tx_id:
+            await db["claims"].update_one(
+                {"_id": result.inserted_id},
+                {"$set": {
+                    "blockchain_hash": claim_hash,
+                    "blockchain_tx_id": tx_id
+                }}
+            )
         
-        result = await db["claims"].insert_one(claim_doc)
-        return {"message": "Claim saved securely", "id": str(result.inserted_id), "tx_id": tx_id}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to save claim: {str(e)}")
-        
+        return {"message": "Claim saved successfully", "id": claim_id, "blockchain_tx": tx_id}
     except Exception as e:
         import traceback
         traceback.print_exc()
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=f"Failed to save claim: {str(e)}")
 
 @router.get("/user/dashboard-data")
 async def get_user_claims(current_user: dict = Depends(get_current_user)):
@@ -343,10 +332,7 @@ async def get_user_claims(current_user: dict = Depends(get_current_user)):
                 c["date"] = "Recent"
 
             # Normalize fields for dashboard
-            pol_num = c.get("policy_number") or c.get("PolicyNumber") or "POL-UNKNOWN"
-            if str(pol_num) == "0":
-                pol_num = f'POL-{str(c["_id"])[-6:].upper()}'
-            c["policy_number"] = pol_num
+            c["policy_number"] = c.get("policy_number") or c.get("PolicyNumber") or "POL-UNKNOWN"
             c["claim_type"] = c.get("claim_type") or c.get("PolicyType") or "General"
             
             # Resilient Numeric Conversion
@@ -400,10 +386,7 @@ async def get_all_claims(current_user: dict = Depends(get_current_user)):
                 c["date"] = "Recent"
 
             # Normalize fields for dashboard
-            pol_num = c.get("policy_number") or c.get("PolicyNumber") or "POL-UNKNOWN"
-            if str(pol_num) == "0":
-                pol_num = f'POL-{str(c["_id"])[-6:].upper()}'
-            c["policy_number"] = pol_num
+            c["policy_number"] = c.get("policy_number") or c.get("PolicyNumber") or "POL-UNKNOWN"
             c["claim_type"] = c.get("claim_type") or c.get("PolicyType") or "General"
             
             # Resilient Numeric Conversion
@@ -445,26 +428,3 @@ async def update_claim_status(claim_id: str, data: dict, current_user: dict = De
         {"$set": {"status": status}}
     )
     return {"message": "Claim status updated"}
-
-@router.get("/admin/verify-claim/{claim_id}")
-async def verify_claim(claim_id: str, current_user: dict = Depends(get_current_user)):
-    if current_user.get("role") != "admin":
-        raise HTTPException(status_code=403, detail="Admin access required")
-    
-    from app.utils.blockchain import verify_claim_tampering
-    
-    try:
-        claim_record = await db["claims"].find_one({"_id": ObjectId(claim_id)})
-        if not claim_record:
-            raise HTTPException(status_code=404, detail="Claim not found")
-        
-        is_valid = verify_claim_tampering(claim_id, claim_record)
-        
-        return {
-            "claim_id": claim_id,
-            "tamper_status": "Intact" if is_valid else "Tampered",
-            "is_valid": is_valid
-        }
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
